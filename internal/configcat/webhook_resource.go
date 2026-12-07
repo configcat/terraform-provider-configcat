@@ -352,7 +352,7 @@ func (resourceModel *webhookResourceModel) UpdateFromApiModel(model sw.WebhookRe
 		} else {
 			webhookHeaderModel := &webhookHeaderResourceModel{
 				Key:   types.StringValue(webhookHeader.Key),
-				Value: types.StringValue(webhookHeader.Value),
+				Value: types.StringPointerValue(webhookHeader.Value.Get()),
 			}
 			resourceModel.WebhookHeaders = append(resourceModel.WebhookHeaders, *webhookHeaderModel)
 		}
