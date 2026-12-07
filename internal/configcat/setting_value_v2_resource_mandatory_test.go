@@ -9,7 +9,7 @@ import (
 )
 
 func TestAccSettingValueV2MandatoryResource(t *testing.T) {
-	const configId = "08def79a-d5a2-4054-85bb-0cb18c33824c"
+	const configId = "08df545c-9bf2-4a5e-84b7-0f5904892670"
 	const environmentId = "08d86d63-2726-47cd-8bfc-59608ecb91e2"
 	const mandatoryEnvironmentId = "08d8becf-d4d9-4c66-8b48-6ac74cd95fba"
 	const testResourceName = "configcat_setting_value_v2.test"

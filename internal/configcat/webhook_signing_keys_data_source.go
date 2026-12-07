@@ -96,7 +96,7 @@ func (d *webhookSigningKeysDataSource) Read(ctx context.Context, req datasource.
 
 	state.ID = types.StringValue(strconv.FormatInt(time.Now().Unix(), 10))
 
-	state.Key1 = types.StringPointerValue(webhookSigningKeys.Key1.Get())
+	state.Key1 = types.StringValue(webhookSigningKeys.Key1)
 	state.Key2 = types.StringPointerValue(webhookSigningKeys.Key2.Get())
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
