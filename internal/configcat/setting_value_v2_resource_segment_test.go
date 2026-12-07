@@ -9,7 +9,7 @@ import (
 )
 
 func TestAccSettingValueV2SegmentResource(t *testing.T) {
-	const configId = "08def79a-d5a2-4054-85bb-0cb18c33824c"
+	const configId = "08df545c-9bf2-4a5e-84b7-0f5904892670"
 	const environmentId = "08d86d63-2726-47cd-8bfc-59608ecb91e2"
 	const testResourceName = "configcat_setting_value_v2.test"
 	const segmentBetaUsersID = "08d9e65b-a9f2-48ec-8423-9b2224771639"
