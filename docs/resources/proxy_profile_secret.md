@@ -4,7 +4,7 @@ page_title: "configcat_proxy_profile_secret Resource - terraform-provider-config
 subcategory: ""
 description: |-
   Generates a Proxy Profile Secret. Set the generated secret as CONFIGCAT_PROFILE_SECRET in the ConfigCat Proxy. What is a Proxy Profile in ConfigCat? https://configcat.com/docs/advanced/proxy/proxy-overview/
-  The ConfigCat Public Management API returns the secret only when it is generated, so the secret is stored in the Terraform state. Protect your state file. Each generation replaces the previous secret of the Proxy Profile.
+  The ConfigCat Public Management API returns the secret only when it is generated, so the secret is stored in the Terraform state. Protect your state file. Each generation invalidates the previous secret of the Proxy Profile.
   To rotate the secret, change a value in triggers or replace the resource. When you destroy this resource, Terraform only removes it from the state. The API has no endpoint to revoke a secret, so the secret stays valid until it is generated again or the Proxy Profile is deleted.
   This resource cannot be imported.
 ---
@@ -13,7 +13,7 @@ description: |-
 
 Generates a **Proxy Profile Secret**. Set the generated `secret` as `CONFIGCAT_PROFILE_SECRET` in the ConfigCat Proxy. [What is a Proxy Profile in ConfigCat?](https://configcat.com/docs/advanced/proxy/proxy-overview/)
 
-The ConfigCat Public Management API returns the secret only when it is generated, so the secret is stored in the Terraform state. Protect your state file. Each generation replaces the previous secret of the Proxy Profile.
+The ConfigCat Public Management API returns the secret only when it is generated, so the secret is stored in the Terraform state. Protect your state file. Each generation invalidates the previous secret of the Proxy Profile.
 
 To rotate the secret, change a value in `triggers` or replace the resource. When you destroy this resource, Terraform only removes it from the state. The API has no endpoint to revoke a secret, so the secret stays valid until it is generated again or the Proxy Profile is deleted.
 

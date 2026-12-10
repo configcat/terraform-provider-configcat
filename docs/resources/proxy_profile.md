@@ -44,7 +44,7 @@ resource "configcat_proxy_profile" "my_proxy_profile" {
   ]
 }
 
-output "proxy_profile_key" {
+output "proxy_profile_id" {
   value = configcat_proxy_profile.my_proxy_profile.id
 }
 ```

@@ -41,7 +41,7 @@ func (r *proxyProfileSecretResource) Schema(ctx context.Context, req resource.Sc
 		MarkdownDescription: "Generates a **" + ProxyProfileSecretResourceName + "**. Set the generated `secret` as `CONFIGCAT_PROFILE_SECRET` in the ConfigCat Proxy. " +
 			"[What is a " + ProxyProfileResourceName + " in ConfigCat?](https://configcat.com/docs/advanced/proxy/proxy-overview/)\n\n" +
 			"The ConfigCat Public Management API returns the secret only when it is generated, so the secret is stored in the Terraform state. " +
-			"Protect your state file. Each generation replaces the previous secret of the " + ProxyProfileResourceName + ".\n\n" +
+			"Protect your state file. Each generation invalidates the previous secret of the " + ProxyProfileResourceName + ".\n\n" +
 			"To rotate the secret, change a value in `triggers` or replace the resource. " +
 			"When you destroy this resource, Terraform only removes it from the state. The API has no endpoint to revoke a secret, " +
 			"so the secret stays valid until it is generated again or the " + ProxyProfileResourceName + " is deleted.\n\n" +
