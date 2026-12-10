@@ -180,4 +180,31 @@ const (
 	IntegrationParameters   = "parameters"
 	IntegrationConfigs      = "configs"
 	IntegrationEnvironments = "environments"
+
+	// Proxy Profile
+	ProxyProfileResourceName       = "Proxy Profile"
+	ProxyProfileId                 = "proxy_profile_id"
+	ProxyProfileSdkPollInterval    = "sdk_poll_interval"
+	ProxyProfileWebhookProxyUrl    = "webhook_proxy_url"
+	ProxyProfileWebhookSigningKey1 = "webhook_signing_key1"
+	ProxyProfileWebhookSigningKey2 = "webhook_signing_key2"
+
+	ProxyProfileSdkKeySelectionRules                    = "sdk_key_selection_rules"
+	ProxyProfileSelectionRuleKind                       = "kind"
+	ProxyProfileSelectionRuleProductIdFilter            = "product_id_filter"
+	ProxyProfileSelectionRuleConfigIdFilter             = "config_id_filter"
+	ProxyProfileSelectionRuleEnvironmentIdFilter        = "environment_id_filter"
+	ProxyProfileSelectionRuleProductNameMatchFilter     = "product_name_match_filter"
+	ProxyProfileSelectionRuleConfigNameMatchFilter      = "config_name_match_filter"
+	ProxyProfileSelectionRuleEnvironmentNameMatchFilter = "environment_name_match_filter"
+
+	ProxyProfileSecretResourceName = "Proxy Profile Secret"
+	ProxyProfileSecret             = "secret"
+	ProxyProfileSecretTriggers     = "triggers"
+
+	ProxyProfileSdkKeysResourceName = "Proxy Profile SDK Keys"
+	ProxyProfileSdkKeys             = "sdk_keys"
+	ProxyProfileSdkKeySdkId         = "sdk_id"
+	ProxyProfilePrimarySdkKey       = "primary_sdk_key"
+	ProxyProfileSecondarySdkKey     = "secondary_sdk_key"
 )

@@ -180,6 +180,9 @@ func (p *configCatProvider) Resources(ctx context.Context) []func() resource.Res
 		NewSettingTagResource,
 		NewWebhookResource,
 		NewIntegrationResource,
+		NewProxyProfileResource,
+		NewProxyProfileSecretResource,
+		NewProxyProfileConfigEnvironmentResource,
 	}
 }
 
@@ -195,6 +198,7 @@ func (p *configCatProvider) DataSources(ctx context.Context) []func() datasource
 		NewTagDataSource,
 		NewPermissionGroupDataSource,
 		NewWebhookSigningKeysDataSource,
+		NewProxyProfileSdkKeysDataSource,
 	}
 }
 
