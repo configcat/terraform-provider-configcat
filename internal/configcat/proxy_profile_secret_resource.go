@@ -132,11 +132,10 @@ func (r *proxyProfileSecretResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 
-	// The API cannot return the secret, so only the existence of the proxy profile is checked.
 	_, err := r.client.GetProxyProfile(state.ProxyProfileId.ValueString())
 	if err != nil {
 		if _, ok := err.(client.NotFoundError); ok {
-			// If the proxy profile is already deleted, the secret is invalid and we have to remove it from the state.
+			// If the resource is already deleted, we have to remove it from the state.
 			resp.State.RemoveResource(ctx)
 			return
 		}
@@ -165,5 +164,4 @@ func (r *proxyProfileSecretResource) Update(ctx context.Context, req resource.Up
 }
 
 func (r *proxyProfileSecretResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	// The API has no endpoint to revoke a secret, so the resource is only removed from the state.
 }

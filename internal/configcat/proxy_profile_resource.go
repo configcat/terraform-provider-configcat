@@ -229,7 +229,7 @@ func (r *proxyProfileResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
-	// The API model has no organization reference, so an imported resource needs a lookup.
+	// The API model has no organization reference, so an import needs a lookup.
 	if state.OrganizationId.ValueString() == "" {
 		organizationId, err := r.findOrganizationId(model.ProxyProfileId)
 		if err != nil {
@@ -304,7 +304,7 @@ func (r *proxyProfileResource) findOrganizationId(proxyProfileId string) (string
 	for _, organization := range organizations {
 		proxyProfiles, err := r.client.GetProxyProfiles(organization.OrganizationId)
 		if err != nil {
-			// The user may not have access to the proxy profiles of every organization.
+			// Skip organizations whose proxy profiles are not accessible.
 			continue
 		}
 		for _, proxyProfile := range proxyProfiles.Profiles {
