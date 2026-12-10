@@ -61,6 +61,15 @@ func TestAccProxyProfileResource(t *testing.T) {
 			{
 				ConfigFile: config.TestNameFile("main.tf"),
 				ConfigVariables: config.Variables{
+					"organization_id":   config.StringVariable(organizationId),
+					"name":              config.StringVariable("Terraform proxy profile"),
+					"sdk_poll_interval": config.IntegerVariable(10),
+				},
+				ExpectError: regexp.MustCompile(`value must be between 30 and 2147483647`),
+			},
+			{
+				ConfigFile: config.TestNameFile("main.tf"),
+				ConfigVariables: config.Variables{
 					"organization_id": config.StringVariable(organizationId),
 					"name":            config.StringVariable("Terraform proxy profile"),
 				},

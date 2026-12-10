@@ -3,8 +3,10 @@ package configcat
 import (
 	"context"
 	"fmt"
+	"math"
 
 	"github.com/configcat/terraform-provider-configcat/v5/internal/configcat/client"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -97,6 +99,7 @@ func (r *proxyProfileResource) Schema(ctx context.Context, req resource.SchemaRe
 				Optional:    true,
 				Computed:    true,
 				Default:     int64default.StaticInt64(60),
+				Validators:  []validator.Int64{int64validator.Between(30, math.MaxInt32)},
 			},
 			ProxyProfileWebhookProxyUrl: schema.StringAttribute{
 				Description: "The URL of the Proxy's webhook endpoint that receives config JSON change notifications. If not set, the Proxy does not receive change notifications.",
