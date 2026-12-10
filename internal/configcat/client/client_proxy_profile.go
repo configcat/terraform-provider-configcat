@@ -70,3 +70,25 @@ func (client *Client) GetProxyProfileSdkKeys(proxyProfileId string) (*sw.ProxyPr
 	}
 	return model, error
 }
+
+func (client *Client) SelectProxyProfileSdkKeys(proxyProfileId string, body sw.ProxyProfileSdkKeysRequest) (*sw.ProxyProfileSdkKeysListModel, error) {
+	model, response, err := client.apiClient.ProxyProfilesAPI.SelectProxyProfileSdkKeys(
+		client.GetAuthContext(),
+		proxyProfileId).ProxyProfileSdkKeysRequest(body).Execute()
+	error := handleAPIError(err)
+	if response != nil && response.Body != nil {
+		defer closeResponseBody(response)
+	}
+	return model, error
+}
+
+func (client *Client) DeselectProxyProfileSdkKeys(proxyProfileId string, body sw.ProxyProfileSdkKeysRequest) (*sw.ProxyProfileSdkKeysListModel, error) {
+	model, response, err := client.apiClient.ProxyProfilesAPI.DeselectProxyProfileSdkKeys(
+		client.GetAuthContext(),
+		proxyProfileId).ProxyProfileSdkKeysRequest(body).Execute()
+	error := handleAPIError(err)
+	if response != nil && response.Body != nil {
+		defer closeResponseBody(response)
+	}
+	return model, error
+}

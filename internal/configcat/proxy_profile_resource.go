@@ -7,12 +7,14 @@ import (
 
 	"github.com/configcat/terraform-provider-configcat/v5/internal/configcat/client"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
-	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -44,17 +46,27 @@ type proxyProfileSelectionRuleModel struct {
 	EnvironmentNameMatchFilter types.String `tfsdk:"environment_name_match_filter"`
 }
 
+var proxyProfileSelectionRuleType = types.ObjectType{AttrTypes: map[string]attr.Type{
+	ProxyProfileSelectionRuleKind:                       types.StringType,
+	ProxyProfileSelectionRuleProductIdFilter:            types.StringType,
+	ProxyProfileSelectionRuleConfigIdFilter:             types.StringType,
+	ProxyProfileSelectionRuleEnvironmentIdFilter:        types.StringType,
+	ProxyProfileSelectionRuleProductNameMatchFilter:     types.StringType,
+	ProxyProfileSelectionRuleConfigNameMatchFilter:      types.StringType,
+	ProxyProfileSelectionRuleEnvironmentNameMatchFilter: types.StringType,
+}}
+
 type proxyProfileResourceModel struct {
 	OrganizationId types.String `tfsdk:"organization_id"`
 
-	ID                   types.String                     `tfsdk:"id"`
-	Name                 types.String                     `tfsdk:"name"`
-	Description          types.String                     `tfsdk:"description"`
-	SdkPollInterval      types.Int64                      `tfsdk:"sdk_poll_interval"`
-	WebhookProxyUrl      types.String                     `tfsdk:"webhook_proxy_url"`
-	WebhookSigningKey1   types.String                     `tfsdk:"webhook_signing_key1"`
-	WebhookSigningKey2   types.String                     `tfsdk:"webhook_signing_key2"`
-	SdkKeySelectionRules []proxyProfileSelectionRuleModel `tfsdk:"sdk_key_selection_rules"`
+	ID                   types.String `tfsdk:"id"`
+	Name                 types.String `tfsdk:"name"`
+	Description          types.String `tfsdk:"description"`
+	SdkPollInterval      types.Int64  `tfsdk:"sdk_poll_interval"`
+	WebhookProxyUrl      types.String `tfsdk:"webhook_proxy_url"`
+	WebhookSigningKey1   types.String `tfsdk:"webhook_signing_key1"`
+	WebhookSigningKey2   types.String `tfsdk:"webhook_signing_key2"`
+	SdkKeySelectionRules types.List   `tfsdk:"sdk_key_selection_rules"`
 }
 
 func (r *proxyProfileResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -116,10 +128,14 @@ func (r *proxyProfileResource) Schema(ctx context.Context, req resource.SchemaRe
 				Sensitive:   true,
 			},
 			ProxyProfileSdkKeySelectionRules: schema.ListNestedAttribute{
-				Optional:   true,
-				Validators: []validator.List{listvalidator.SizeAtLeast(1)},
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.List{
+					listplanmodifier.UseStateForUnknown(),
+				},
 				Description: "The ordered list of selection rules that determine which SDK keys the " + ProxyProfileResourceName + " can access. " +
-					"Selecting or deselecting SDK keys on the ConfigCat Dashboard changes these rules, and Terraform shows this as drift.",
+					"Selecting or deselecting SDK keys on the ConfigCat Dashboard or with the `configcat_proxy_profile_config_environment` resource changes these rules. " +
+					"If not set, Terraform keeps the current rules. Set an empty list to remove all rules.",
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						ProxyProfileSelectionRuleKind: schema.StringAttribute{
@@ -191,9 +207,9 @@ func (r *proxyProfileResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
-	body, err := plan.ToApiModel()
-	if err != nil {
-		resp.Diagnostics.AddAttributeError(path.Root(ProxyProfileSdkKeySelectionRules), "Unable to Create Resource", err.Error())
+	body, diags := plan.ToApiModel(ctx)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
 
@@ -203,7 +219,7 @@ func (r *proxyProfileResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
-	plan.UpdateFromApiModel(*model)
+	resp.Diagnostics.Append(plan.UpdateFromApiModel(ctx, *model)...)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
@@ -239,7 +255,7 @@ func (r *proxyProfileResource) Read(ctx context.Context, req resource.ReadReques
 		state.OrganizationId = types.StringValue(organizationId)
 	}
 
-	state.UpdateFromApiModel(*model)
+	resp.Diagnostics.Append(state.UpdateFromApiModel(ctx, *model)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -253,9 +269,9 @@ func (r *proxyProfileResource) Update(ctx context.Context, req resource.UpdateRe
 		return
 	}
 
-	body, err := plan.ToApiModel()
-	if err != nil {
-		resp.Diagnostics.AddAttributeError(path.Root(ProxyProfileSdkKeySelectionRules), "Unable to Update Resource", err.Error())
+	body, diags := plan.ToApiModel(ctx)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
 
@@ -265,7 +281,7 @@ func (r *proxyProfileResource) Update(ctx context.Context, req resource.UpdateRe
 		return
 	}
 
-	plan.UpdateFromApiModel(*model)
+	resp.Diagnostics.Append(plan.UpdateFromApiModel(ctx, *model)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -317,7 +333,9 @@ func (r *proxyProfileResource) findOrganizationId(proxyProfileId string) (string
 	return "", fmt.Errorf("no accessible %s contains the %s %s", OrganizationResourceName, ProxyProfileResourceName, proxyProfileId)
 }
 
-func (resourceModel *proxyProfileResourceModel) ToApiModel() (*sw.CreateOrUpdateProxyProfileRequest, error) {
+func (resourceModel *proxyProfileResourceModel) ToApiModel(ctx context.Context) (*sw.CreateOrUpdateProxyProfileRequest, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
 	sdkPollInterval := int32(resourceModel.SdkPollInterval.ValueInt64())
 	connectionPreferences := sw.CreateOrUpdateConnectionPreferences{
 		SdkPollInterval: *sw.NewNullableInt32(&sdkPollInterval),
@@ -328,11 +346,20 @@ func (resourceModel *proxyProfileResourceModel) ToApiModel() (*sw.CreateOrUpdate
 		connectionPreferences.SetWebhookNotificationNil()
 	}
 
-	selectionRules := make([]sw.UpdateProxyProfileSelectionRule, len(resourceModel.SdkKeySelectionRules))
-	for index, rule := range resourceModel.SdkKeySelectionRules {
+	var rules []proxyProfileSelectionRuleModel
+	if !resourceModel.SdkKeySelectionRules.IsUnknown() && !resourceModel.SdkKeySelectionRules.IsNull() {
+		diags.Append(resourceModel.SdkKeySelectionRules.ElementsAs(ctx, &rules, false)...)
+		if diags.HasError() {
+			return nil, diags
+		}
+	}
+
+	selectionRules := make([]sw.UpdateProxyProfileSelectionRule, len(rules))
+	for index, rule := range rules {
 		kind, err := sw.NewSelectionRuleKindFromValue(rule.Kind.ValueString())
 		if err != nil {
-			return nil, fmt.Errorf("invalid %s at index %d: %s", ProxyProfileSelectionRuleKind, index, err)
+			diags.AddAttributeError(path.Root(ProxyProfileSdkKeySelectionRules).AtListIndex(index), "Invalid "+ProxyProfileSelectionRuleKind, err.Error())
+			return nil, diags
 		}
 		selectionRules[index] = sw.UpdateProxyProfileSelectionRule{
 			Kind:                       kind,
@@ -350,10 +377,10 @@ func (resourceModel *proxyProfileResourceModel) ToApiModel() (*sw.CreateOrUpdate
 		Description:           *sw.NewNullableString(resourceModel.Description.ValueStringPointer()),
 		ConnectionPreferences: *sw.NewNullableCreateOrUpdateConnectionPreferences(&connectionPreferences),
 		SdkKeySelectionRules:  selectionRules,
-	}, nil
+	}, diags
 }
 
-func (resourceModel *proxyProfileResourceModel) UpdateFromApiModel(model sw.ProxyProfileModel) {
+func (resourceModel *proxyProfileResourceModel) UpdateFromApiModel(ctx context.Context, model sw.ProxyProfileModel) diag.Diagnostics {
 	resourceModel.ID = types.StringValue(model.ProxyProfileId)
 	resourceModel.Name = types.StringValue(model.Name)
 	resourceModel.Description = types.StringPointerValue(model.Description.Get())
@@ -368,9 +395,18 @@ func (resourceModel *proxyProfileResourceModel) UpdateFromApiModel(model sw.Prox
 		resourceModel.WebhookSigningKey2 = types.StringPointerValue(webhookNotification.SigningKey2.Get())
 	}
 
-	resourceModel.SdkKeySelectionRules = nil
-	for _, rule := range model.SdkKeySelectionRules {
-		resourceModel.SdkKeySelectionRules = append(resourceModel.SdkKeySelectionRules, proxyProfileSelectionRuleModel{
+	if len(model.SdkKeySelectionRules) == 0 {
+		if resourceModel.SdkKeySelectionRules.IsNull() || resourceModel.SdkKeySelectionRules.IsUnknown() {
+			resourceModel.SdkKeySelectionRules = types.ListNull(proxyProfileSelectionRuleType)
+		} else {
+			resourceModel.SdkKeySelectionRules = types.ListValueMust(proxyProfileSelectionRuleType, []attr.Value{})
+		}
+		return nil
+	}
+
+	rules := make([]proxyProfileSelectionRuleModel, len(model.SdkKeySelectionRules))
+	for index, rule := range model.SdkKeySelectionRules {
+		rules[index] = proxyProfileSelectionRuleModel{
 			Kind:                       types.StringValue(string(rule.Kind)),
 			ProductIdFilter:            types.StringPointerValue(rule.ProductIdFilter.Get()),
 			ConfigIdFilter:             types.StringPointerValue(rule.ConfigIdFilter.Get()),
@@ -378,6 +414,10 @@ func (resourceModel *proxyProfileResourceModel) UpdateFromApiModel(model sw.Prox
 			ProductNameMatchFilter:     types.StringPointerValue(rule.ProductNameMatchFilter.Get()),
 			ConfigNameMatchFilter:      types.StringPointerValue(rule.ConfigNameMatchFilter.Get()),
 			EnvironmentNameMatchFilter: types.StringPointerValue(rule.EnvironmentNameMatchFilter.Get()),
-		})
+		}
 	}
+
+	selectionRules, diags := types.ListValueFrom(ctx, proxyProfileSelectionRuleType, rules)
+	resourceModel.SdkKeySelectionRules = selectionRules
+	return diags
 }

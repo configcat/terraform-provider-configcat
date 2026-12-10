@@ -143,7 +143,19 @@ func TestAccProxyProfileResource(t *testing.T) {
 					resource.TestCheckResourceAttr(testResourceName, ProxyProfileSdkPollInterval, "60"),
 					resource.TestCheckNoResourceAttr(testResourceName, ProxyProfileWebhookProxyUrl),
 					resource.TestCheckNoResourceAttr(testResourceName, ProxyProfileWebhookSigningKey1),
-					resource.TestCheckNoResourceAttr(testResourceName, ProxyProfileSdkKeySelectionRules),
+					resource.TestCheckResourceAttr(testResourceName, ProxyProfileSdkKeySelectionRules+".#", "3"),
+				),
+			},
+			{
+				ConfigFile: config.TestNameFile("main.tf"),
+				ConfigVariables: config.Variables{
+					"organization_id":         config.StringVariable(organizationId),
+					"name":                    config.StringVariable("Terraform proxy profile updated"),
+					"description":             config.StringVariable("Terraform proxy profile description"),
+					"sdk_key_selection_rules": config.ListVariable(),
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(testResourceName, ProxyProfileSdkKeySelectionRules+".#", "0"),
 				),
 			},
 		},

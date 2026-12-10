@@ -60,7 +60,7 @@ output "proxy_profile_id" {
 ### Optional
 
 - `description` (String) The description of the Proxy Profile.
-- `sdk_key_selection_rules` (Attributes List) The ordered list of selection rules that determine which SDK keys the Proxy Profile can access. Selecting or deselecting SDK keys on the ConfigCat Dashboard changes these rules, and Terraform shows this as drift. (see [below for nested schema](#nestedatt--sdk_key_selection_rules))
+- `sdk_key_selection_rules` (Attributes List) The ordered list of selection rules that determine which SDK keys the Proxy Profile can access. Selecting or deselecting SDK keys on the ConfigCat Dashboard or with the `configcat_proxy_profile_config_environment` resource changes these rules. If not set, Terraform keeps the current rules. Set an empty list to remove all rules. (see [below for nested schema](#nestedatt--sdk_key_selection_rules))
 - `sdk_poll_interval` (Number) The poll interval in seconds that determines how often the SDKs inside the Proxy fetch config JSON updates. Default: 60.
 - `webhook_proxy_url` (String) The URL of the Proxy's webhook endpoint that receives config JSON change notifications. If not set, the Proxy does not receive change notifications.
 

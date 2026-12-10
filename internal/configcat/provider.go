@@ -182,6 +182,7 @@ func (p *configCatProvider) Resources(ctx context.Context) []func() resource.Res
 		NewIntegrationResource,
 		NewProxyProfileResource,
 		NewProxyProfileSecretResource,
+		NewProxyProfileConfigEnvironmentResource,
 	}
 }
 
